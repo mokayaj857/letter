@@ -111,7 +111,7 @@ function WeekFlow() {
       return;
     }
     if (typed.mode === "check") {
-      const ok = answersMatch(value, typed.expected);
+      const ok = answersMatch(value, typed.expected || "");
       setChecked(true);
       setCorrect(ok);
       if (!ok) {
@@ -150,7 +150,7 @@ function WeekFlow() {
     navigate({ to: "/" });
   };
 
-  const sheet = pages[page];
+  const sheet = pages[page] || { title: "", body: "" };
 
   if (phase === "lesson") {
     return (

@@ -84,8 +84,8 @@ const DEFAULT_REMINDER_SLOTS: ReminderSlot[] = [
 function to12HourFormat(time24: string): string {
   if (!time24) return "4:00 PM";
   const [hStr, mStr] = time24.split(":");
-  let h = parseInt(hStr, 10);
-  const m = parseInt(mStr, 10);
+  let h = parseInt(hStr || "16", 10);
+  const m = parseInt(mStr || "0", 10);
   const period = h >= 12 ? "PM" : "AM";
   h = h % 12 || 12;
   const mFormatted = m < 10 ? `0${m}` : `${m}`;
@@ -415,7 +415,7 @@ function Profile() {
               <div className="text-left">
                 <p className="font-display font-bold text-foreground">Reminders</p>
                 <p className="text-xs font-semibold text-muted-foreground">
-                  {settings.remindersEnabled ? `Daily alert at ${activeReminder.time}` : "Turned off"}
+                  {settings.remindersEnabled ? `Daily alert at ${activeReminder?.time ?? "4:00 PM"}` : "Turned off"}
                 </p>
               </div>
             </div>
@@ -785,7 +785,11 @@ function Profile() {
                     selectedSlotId
                   );
                   playPop(settings.soundEnabled);
-                  toast.success(`Reminder set for ${activeReminder.label} at ${activeReminder.time}`);
+                  toast.success(
+                    activeReminder
+                      ? `Reminder set for ${activeReminder.label} at ${activeReminder.time}`
+                      : "Reminder updated"
+                  );
                   setShowRemindersModal(false);
                 }}
                 className="press w-full rounded-3xl bg-primary py-3.5 font-display font-bold text-primary-foreground shadow-pop active:translate-y-1"

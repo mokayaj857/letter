@@ -24,6 +24,7 @@ export const QuizPlayer: React.FC<Props> = ({ puzzle, onComplete, onClose }) => 
 };
 
 const ClassicQuizPlayer: React.FC<Props> = ({ puzzle, onComplete }) => {
+  const { user, settings, spendCoins } = useUserStore();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [lockedCorrect, setLockedCorrect] = useState(false);

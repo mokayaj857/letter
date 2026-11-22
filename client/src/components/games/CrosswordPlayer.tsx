@@ -176,7 +176,8 @@ export const CrosswordPlayer: React.FC<Props> = ({ puzzle, onComplete }) => {
       }
     }
     const keepDir = matches.find((clue) => clue.direction === current.direction);
-    selectClue(keepDir || matches[0], key);
+    const targetClue = keepDir || matches[0];
+    if (targetClue) selectClue(targetClue, key);
   };
 
   const moveAlongWord = (fromKey: string, dir: 1 | -1, clue = activeClueRef.current) => {

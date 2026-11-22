@@ -74,7 +74,7 @@ export interface CryptogramPuzzle {
     prompt: string;
     cipherSequence: number[]; // e.g., [16, 5, 19, 1] for PESA
     solution: string;
-    hint?: string;
+    hint?: string | undefined;
   }[];
 }
 

@@ -195,8 +195,8 @@ function getCanonicalTopic(title: string): string {
   if (t.includes("retirement") || t.includes("pension") || t.includes("nssf")) {
     return "Planning for Retirement";
   }
-  if (t.includes("social security") || t.includes("inua jamii")) {
-    return "Social Security";
+  if (t.includes("social security") || t.includes("inua jamii") || t.includes("pledge") || t.includes("financial security") || t.includes("scam defense")) {
+    return "Social Security & Safety Nets";
   }
   if (t.includes("predatory") || t.includes("lending") || t.includes("loan app")) {
     return "Predatory Lending Apps";
@@ -204,8 +204,8 @@ function getCanonicalTopic(title: string): string {
   if (t.includes("buying a car") || t.includes("car")) {
     return "Buying a Car";
   }
-  if (t.includes("buying a house") || t.includes("house") || t.includes("mortgage")) {
-    return "Buying a House";
+  if (t.includes("buying a house") || t.includes("house") || t.includes("mortgage") || t.includes("treasure hunt")) {
+    return "Housing & Property";
   }
   if (t.includes("cryptocurrency") || t.includes("crypto") || t.includes("web3")) {
     return "Cryptocurrency & Web3";
@@ -218,6 +218,15 @@ function getCanonicalTopic(title: string): string {
   }
   if (t.includes("fair play") || t.includes("discrimination")) {
     return "Financial Fair Play";
+  }
+  if (t.includes("credit & loans") || t.includes("credit and loans") || (t.includes("credit") && !t.includes("predatory"))) {
+    return "Credit & Financing";
+  }
+  if (t.includes("consumer skills") || t.includes("bargaining") || t.includes("savvy shopper")) {
+    return "Smart Consumer & Street Smarts";
+  }
+  if (t.includes("digital economy") || t.includes("would you rather")) {
+    return "Digital Economy & Choices";
   }
   if (t.includes("trade") || t.includes("saharan") || t.includes("maritime")) {
     return "History of Trade in Africa";
@@ -255,17 +264,11 @@ function getCanonicalTopic(title: string): string {
   if (t.includes("currencies of kenya")) {
     return "Currencies of Kenya";
   }
-  if (t.includes("budgeting") || t.includes("expense") || t.includes("fixed vs variable") || t.includes("school shopping") || t.includes("treasure hunt")) {
+  if (t.includes("budgeting") || t.includes("expense") || t.includes("fixed vs variable") || t.includes("school shopping")) {
     return "Budgeting Foundations";
-  }
-  if (t.includes("savvy shopper")) {
-    return "Savvy Shopper";
   }
   if (t.includes("video games") || t.includes("squad outing")) {
     return "Wants & Squad Outings";
-  }
-  if (t.includes("consumer skills") || t.includes("bargaining")) {
-    return "Consumer Skills & Bargaining";
   }
   if (t.includes("saving") || t.includes("piggy")) {
     return "Saving & Compounding";
@@ -283,8 +286,9 @@ function getCanonicalTopic(title: string): string {
     return "Startup Foundations";
   }
   const parts = title.split(/[:·–]/);
-  if (parts.length > 1 && parts[0].trim().length >= 3) {
-    return parts[0].trim();
+  const firstPart = parts[0]?.trim();
+  if (parts.length > 1 && firstPart && firstPart.length >= 3) {
+    return firstPart;
   }
   return title;
 }
@@ -329,6 +333,18 @@ function getUnitDescription(title: string, gameTitle: string): string {
   }
   if (t.includes("trade") || t.includes("history")) {
     return "Explore ancient African trade routes, cowrie shells, caravans and barter systems.";
+  }
+  if (t.includes("consumer") || t.includes("savvy") || t.includes("bargain")) {
+    return "Master unit pricing, warranty rights, deceptive marketing defense, and street-smart bargaining.";
+  }
+  if (t.includes("credit") || t.includes("loan")) {
+    return "Understand credit scoring, interest structures, responsible borrowing, and loan management.";
+  }
+  if (t.includes("digital economy")) {
+    return "Explore cloud freelancing, digital side hustles, e-commerce, and mindful tech choices.";
+  }
+  if (t.includes("payment")) {
+    return "Navigate cash, mobile money, cards, EFTs, and fraud prevention protocols.";
   }
   if (t.includes("currency") || t.includes("note") || t.includes("coin")) {
     return "Learn how coins, banknotes, security features, and digital cash work.";
@@ -394,6 +410,18 @@ function getUnitVocab(title: string): string[] {
   }
   if (t.includes("trade") || t.includes("history")) {
     return ["Cowrie Shells", "Barter Trade", "Caravans", "Commodity", "Merchant"];
+  }
+  if (t.includes("consumer") || t.includes("savvy") || t.includes("bargain")) {
+    return ["Unit Pricing", "Bargaining", "Warranty", "KEBS Mark", "Buyer Rights"];
+  }
+  if (t.includes("credit") || t.includes("loan")) {
+    return ["Credit Score", "Principal", "Interest Rate", "Collateral", "Amortization"];
+  }
+  if (t.includes("digital economy")) {
+    return ["Remote Gig", "Cloud Platform", "Delayed Gratification", "Digital Escrow", "Tech Skills"];
+  }
+  if (t.includes("payment")) {
+    return ["Mobile Money", "EFT / RTGS", "Debit Card", "Chargeback", "PIN Security"];
   }
   if (t.includes("currency") || t.includes("note") || t.includes("coin")) {
     return ["Banknote", "Tactile Bars", "Watermark", "M-Pesa", "Central Bank"];
@@ -501,12 +529,12 @@ function Journey() {
       const shouldBreak =
         !current ||
         current.title !== topic ||
-        current.levels.length >= 6;
+        current.levels.length >= 10;
 
       if (shouldBreak) {
         if (current) list.push(current);
         const unitIndex = list.length;
-        const theme = UNIT_THEMES[unitIndex % UNIT_THEMES.length];
+        const theme = UNIT_THEMES[unitIndex % UNIT_THEMES.length] ?? UNIT_THEMES[0]!;
         current = {
           id: `unit-${unitIndex}`,
           unitIndex,
@@ -514,7 +542,7 @@ function Journey() {
           theme,
           levels: [{ level, globalIndex: idx, indexInUnit: 0 }],
         };
-      } else {
+      } else if (current) {
         current.levels.push({
           level,
           globalIndex: idx,
@@ -1078,7 +1106,9 @@ function Journey() {
                 const nextLevel =
                   selectedGuidebookUnit.levels.find((l) => l.globalIndex >= currentProgress) ||
                   selectedGuidebookUnit.levels[0];
-                startLevel(nextLevel.globalIndex);
+                if (nextLevel) {
+                  startLevel(nextLevel.globalIndex);
+                }
               }}
               className="press mt-6 flex w-full items-center justify-center gap-2 rounded-3xl bg-[#58cc02] hover:bg-[#46a302] border-b-4 border-[#3c8c02] py-3.5 font-display text-base font-black uppercase tracking-wider text-white shadow-card hover:brightness-105 active:translate-y-1 active:border-b-0"
             >

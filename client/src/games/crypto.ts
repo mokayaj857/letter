@@ -10,6 +10,6 @@ export function cryptoItem(
     prompt,
     cipherSequence: [...clean].map((ch) => ch.charCodeAt(0) - 64),
     solution: clean,
-    hint,
+    ...(hint ? { hint } : {}),
   };
 }

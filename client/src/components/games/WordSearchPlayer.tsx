@@ -75,8 +75,8 @@ export const WordSearchPlayer: React.FC<Props> = ({ puzzle, onComplete, onClose 
     if (!(node instanceof Element)) return null;
     const cell = node.closest("[data-ws-cell]");
     if (!(cell instanceof HTMLElement) || !gridRef.current?.contains(cell)) return null;
-    const r = Number(cell.dataset.r);
-    const c = Number(cell.dataset.c);
+    const r = Number(cell.dataset["r"]);
+    const c = Number(cell.dataset["c"]);
     if (Number.isNaN(r) || Number.isNaN(c)) return null;
     return { r, c };
   };

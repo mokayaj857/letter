@@ -18,7 +18,9 @@ function crowdShares(seed: number, count: number, winner: number) {
     const n = Math.sin((seed + 1) * (i + 3) * 12.9898) * 43758.5453;
     return 8 + (n - Math.floor(n)) * 22;
   });
-  raw[winner] += 18;
+  if (raw[winner] !== undefined) {
+    raw[winner] += 18;
+  }
   const total = raw.reduce((a, b) => a + b, 0);
   return raw.map((n) => Math.round((n / total) * 1000) / 10);
 }
