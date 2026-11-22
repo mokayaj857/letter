@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Phone, ArrowLeft, Sparkles, Check, X } from "lucide-react";
+import { Phone, ArrowLeft, Sparkles, Check, X, ChevronDown } from "lucide-react";
 import { Screen } from "@/components/PhoneFrame";
 import { Field, GoogleIcon, AppleIcon } from "./login";
 import { avatarList, type AvatarKey } from "@/assets/icons";
@@ -8,6 +8,7 @@ import { useUserStore } from "../lib/userStore";
 import { toast } from "sonner";
 import { playPop, playSuccess, playError } from "../lib/audio";
 import { triggerConfetti } from "../lib/confetti";
+import { cn } from "@/lib/utils";
 import {
   authenticateWithGoogle,
   authenticateWithApple,
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/signup")({
       {
         name: "description",
         content:
-          "Create a Letterbox account, pick your character and start the money adventure for ages 10+.",
+          "Create a Letterbox account, pick your character and start the money adventure for ages 14–25.",
       },
       { property: "og:title", content: "Join Letterbox — Kids Money Adventure" },
       {
@@ -37,7 +38,26 @@ export const Route = createFileRoute("/signup")({
 });
 
 const avatars = avatarList.slice(0, 6);
-const ages = ["10", "11", "12", "13+"];
+
+interface AgeItem {
+  age: string;
+  category: string;
+}
+
+const AGES: AgeItem[] = [
+  { age: "14", category: "High School" },
+  { age: "15", category: "High School" },
+  { age: "16", category: "High School" },
+  { age: "17", category: "High School" },
+  { age: "18", category: "College & Campus" },
+  { age: "19", category: "College & Campus" },
+  { age: "20", category: "College & Campus" },
+  { age: "21", category: "College & Campus" },
+  { age: "22", category: "Young Adult" },
+  { age: "23", category: "Young Adult" },
+  { age: "24", category: "Young Adult" },
+  { age: "25", category: "Young Adult" },
+];
 
 export function Signup() {
   const navigate = useNavigate();
@@ -50,7 +70,32 @@ export function Signup() {
   }, [auth?.isLoggedIn, navigate]);
 
   const [selectedAvatar, setSelectedAvatar] = useState<AvatarKey>("lion");
-  const [selectedAge, setSelectedAge] = useState("11");
+  const [selectedAge, setSelectedAge] = useState("18");
+  const [isAgeDropdownOpen, setIsAgeDropdownOpen] = useState(false);
+  const ageDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
+      if (
+        ageDropdownRef.current &&
+        !ageDropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsAgeDropdownOpen(false);
+      }
+    };
+
+    if (isAgeDropdownOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+      document.addEventListener("touchstart", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside);
+    };
+  }, [isAgeDropdownOpen]);
+
+  const currentAgeItem =
+    AGES.find((o) => o.age === selectedAge) || AGES[4];
   const [kidName, setKidName] = useState("");
   const [parentEmail, setParentEmail] = useState("");
   const [secretCode, setSecretCode] = useState("");
@@ -257,9 +302,8 @@ export function Signup() {
                 type="button"
                 aria-label={key}
                 onClick={() => handleAvatarSelect(key)}
-                className={`press grid aspect-square animate-pop-in place-items-center rounded-2xl border-2 p-1.5 shadow-card hover:-translate-y-0.5 active:scale-95 transition-all ${
-                  isSelected ? "border-primary bg-primary-soft ring-2 ring-primary/40" : "border-border bg-card"
-                }`}
+                className={`press grid aspect-square animate-pop-in place-items-center rounded-2xl border-2 p-1.5 shadow-card hover:-translate-y-0.5 active:scale-95 transition-all ${isSelected ? "border-primary bg-primary-soft ring-2 ring-primary/40" : "border-border bg-card"
+                  }`}
                 style={{ animationDelay: `${i * 55}ms` }}
               >
                 <img
@@ -285,29 +329,84 @@ export function Signup() {
           onChange={(e) => setKidName(e.target.value)}
         />
 
-        <div>
-          <p className="ml-2 font-display text-sm font-bold text-primary-deep">
-            How old are you?
-          </p>
-          <div className="mt-1 flex gap-2">
-            {ages.map((age) => {
-              const isSelected = selectedAge === age;
-              return (
-                <button
-                  key={age}
-                  type="button"
-                  onClick={() => handleAgeSelect(age)}
-                  className={`press flex-1 rounded-3xl border-2 py-3 font-display text-lg font-bold shadow-card transition-all active:scale-95 ${
-                    isSelected
-                      ? "border-primary bg-primary-soft text-primary-deep ring-1 ring-primary/40"
-                      : "border-border bg-card text-foreground"
-                  }`}
-                >
-                  {age}
-                </button>
-              );
-            })}
-          </div>
+        {/* Age Dropdown (14 – 25) */}
+        <div ref={ageDropdownRef} className="relative">
+          <label className="block">
+            <span className="ml-2 font-display text-sm font-bold text-primary-deep">
+              How old are you?
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setIsAgeDropdownOpen((prev) => !prev);
+                playPop(settings.soundEnabled);
+              }}
+              aria-expanded={isAgeDropdownOpen}
+              className={cn(
+                "mt-1 flex w-full items-center justify-between rounded-3xl border-2 border-border bg-card px-5 py-3.5 text-base font-semibold transition-all text-left",
+                "hover:border-primary/50 focus:border-primary active:scale-[0.99]",
+                isAgeDropdownOpen ? "border-primary ring-2 ring-primary/30" : "shadow-xs",
+              )}
+            >
+              <div className="flex items-center gap-2.5">
+                <span className="font-display text-base font-bold text-primary-deep">
+                  {selectedAge} years old
+                </span>
+                <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary">
+                  {currentAgeItem.category}
+                </span>
+              </div>
+
+              <ChevronDown
+                className={cn(
+                  "size-5 text-muted-foreground transition-transform duration-200",
+                  isAgeDropdownOpen && "rotate-180 text-primary",
+                )}
+              />
+            </button>
+          </label>
+
+          {/* Dropdown Menu Popup */}
+          {isAgeDropdownOpen && (
+            <div className="absolute left-0 right-0 top-full z-40 mt-1.5 rounded-3xl border-2 border-border bg-card p-2 shadow-float animate-pop-in">
+              <div className="max-h-56 overflow-y-auto overscroll-contain space-y-1 p-1">
+                {AGES.map((item) => {
+                  const isSelected = selectedAge === item.age;
+                  return (
+                    <button
+                      key={item.age}
+                      type="button"
+                      onClick={() => {
+                        handleAgeSelect(item.age);
+                        setIsAgeDropdownOpen(false);
+                      }}
+                      className={cn(
+                        "flex w-full items-center justify-between rounded-2xl px-4 py-2.5 text-left font-display text-sm transition-all",
+                        isSelected
+                          ? "bg-primary text-primary-foreground font-bold shadow-xs"
+                          : "text-foreground hover:bg-muted/60 font-semibold",
+                      )}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span className="text-base">{item.age} years old</span>
+                        <span
+                          className={cn(
+                            "rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider",
+                            isSelected
+                              ? "bg-white/20 text-white"
+                              : "bg-muted text-muted-foreground",
+                          )}
+                        >
+                          {item.category}
+                        </span>
+                      </div>
+                      {isSelected && <Check className="size-4 stroke-[3]" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         <Field
