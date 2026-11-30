@@ -149,10 +149,18 @@ import {
   earningWordSearch2,
 } from "@/games/earning-growing/earning";
 import {
+  taxesWordSearch1,
+  taxesWordSearch2,
+} from "@/games/spending-saving/taxes";
+import {
   consumerSkillsCrossword1,
+  consumerSkillsCrossword2,
   savvyShopperCrossword1,
+  savvyShopperCrossword2,
   creditLoansCrossword1,
+  creditLoansCrossword2,
   digitalEconomyCrossword1,
+  digitalEconomyCrossword2,
   budgetingCrossword2,
   careersCrossword1,
   entrepreneurshipCrossword1,
@@ -211,6 +219,7 @@ export interface Level {
   state: "done" | "current" | "locked";
   xp: number;
   gameData?: AnyGame;
+  unitTitle?: string;
 }
 
 export interface Game {
@@ -227,14 +236,14 @@ export interface Game {
 }
 
 const LEVEL_KIND_ORDER: Record<Level["kind"], number> = {
-  wordsearch: 0,
+  lesson: 0,
   quiz: 1,
   boss: 1,
-  crossword: 2,
-  cryptogram: 3,
-  activity: 4,
-  sim: 4,
-  lesson: 1,
+  cryptogram: 2,
+  activity: 3,
+  sim: 3,
+  wordsearch: 4,
+  crossword: 5,
 };
 
 function withProgress(levels: Omit<Level, "state">[], opening: "done" | "current" = "current"): Level[] {
@@ -253,8 +262,9 @@ function lv(
   kind: Level["kind"],
   xp: number,
   gameData: AnyGame,
+  unitTitle?: string,
 ): Omit<Level, "state"> {
-  return { title, kind, xp, gameData };
+  return { title, kind, xp, gameData, ...(unitTitle ? { unitTitle } : {}) };
 }
 
 export const games: Game[] = [
@@ -506,39 +516,62 @@ export const games: Game[] = [
     art: gameArt["young-hustler"],
     tint: "bg-leaf",
     done: 0,
-    levels: withProgress([
-      ...orderedTopic([
-        lv("Consumer Skills & Rights: Quiz", "quiz", 80, consumerSkillsQuiz),
-        lv("Consumer Skills & Bargaining: Word Search", "wordsearch", 60, consumerSkillsWordSearch1),
-        lv("Consumer Protection: Crossword Puzzle", "crossword", 75, consumerSkillsCrossword1),
-        lv("Savvy Shopper & Unit Pricing: Quiz", "quiz", 80, savvyShopperQuiz),
-        lv("Savvy Shopper: Word Search", "wordsearch", 60, savvyShopperWordSearch),
-        lv("Savvy Shopper & Value Analysis: Crossword", "crossword", 75, savvyShopperCrossword1),
-      ]),
-      ...chunkQuiz(payingTaxQuiz).map((p) => lv(p.title, "quiz", 50, p)),
-      ...orderedTopic([
-        lv("Credit & Loans Literacy: Quiz", "quiz", 80, creditLoansQuiz),
-        lv("Credit & Loans: Word Search 1", "wordsearch", 60, creditLoansWordSearch1),
-        lv("Credit & Financing Mechanics: Crossword", "crossword", 75, creditLoansCrossword1),
-        lv("Debt Defense & Repayment: Word Search", "wordsearch", 60, creditLoansWordSearch2),
-      ]),
-      ...chunkQuiz(buyingHouseQuiz).map((p) => lv(p.title, "quiz", 50, p)),
-      ...orderedTopic([
-        lv("Home Treasure Hunt & Waste Audit", "activity", 100, homeTreasureHuntActivity),
-      ]),
-      ...orderedTopic([
-        lv("Digital Economy & Cloud Tech: Quiz", "quiz", 80, digitalEconomyQuiz),
-        lv("Digital Economy & Tech Skills: Word Search", "wordsearch", 60, digitalEconomyWordSearch),
-        lv("Digital Platforms & Freelancing: Crossword", "crossword", 75, digitalEconomyCrossword1),
-        lv("Would You Rather: Delayed Gratification", "activity", 100, wouldYouRatherActivity),
-      ]),
-      ...chunkQuiz(insuranceQuiz).map((p) => lv(p.title, "quiz", 50, p)),
-      ...chunkQuiz(socialSecurityQuiz).map((p) => lv(p.title, "quiz", 50, p)),
-      ...orderedTopic([
-        lv("Financial Security & Scam Defense: A1Z26 Cryptogram", "cryptogram", 150, bankingCryptogram),
-        lv("The Smart Money Pledge Ceremony", "activity", 100, smartMoneyPledgeActivity),
-      ]),
-    ]),
+    levels: (() => {
+      const payingTaxSlices = chunkQuiz(payingTaxQuiz, 14);
+      const buyingHouseSlices = chunkQuiz(buyingHouseQuiz, 13);
+      const insuranceSlices = chunkQuiz(insuranceQuiz, 13);
+      const socialSecuritySlices = chunkQuiz(socialSecurityQuiz, 13);
+
+      return withProgress([
+        // SECTION 1: Taxes & Public Revenue
+        lv("Paying Tax · Part 1: Foundations & KRA", "quiz", 50, payingTaxSlices[0]!, "Taxes & Public Revenue"),
+        lv("Consumer Skills & Rights: Quiz", "quiz", 80, consumerSkillsQuiz, "Taxes & Public Revenue"),
+        lv("Taxes: Revenue & Treasury Word Search", "wordsearch", 60, taxesWordSearch1, "Taxes & Public Revenue"),
+        lv("Consumer Rights: Crossword Puzzle", "crossword", 75, consumerSkillsCrossword1, "Taxes & Public Revenue"),
+
+        // SECTION 2: Tax Compliance & Business
+        lv("Paying Tax · Part 2: Business & Compliance", "quiz", 50, payingTaxSlices[1]!, "Tax Compliance & Business"),
+        lv("Savvy Shopper & Unit Pricing: Quiz", "quiz", 80, savvyShopperQuiz, "Tax Compliance & Business"),
+        lv("Taxes: Subsidies & Tariffs Word Search", "wordsearch", 60, taxesWordSearch2, "Tax Compliance & Business"),
+        lv("Savvy Shopper & Value Analysis: Crossword", "crossword", 75, savvyShopperCrossword1, "Tax Compliance & Business"),
+
+        // SECTION 3: Smart Consumer & Bargaining
+        lv("Buying a House · Part 1: Rent vs. Buy", "quiz", 50, buyingHouseSlices[0]!, "Smart Consumer & Bargaining"),
+        lv("Home Treasure Hunt & Waste Audit", "activity", 100, homeTreasureHuntActivity, "Smart Consumer & Bargaining"),
+        lv("Savvy Shopper: Word Search", "wordsearch", 60, savvyShopperWordSearch, "Smart Consumer & Bargaining"),
+        lv("Consumer Protection: Crossword 2", "crossword", 75, consumerSkillsCrossword2, "Smart Consumer & Bargaining"),
+
+        // SECTION 4: Credit, Loans & Mortgages
+        lv("Buying a House · Part 2: Mortgages & Equity", "quiz", 50, buyingHouseSlices[1]!, "Credit, Loans & Mortgages"),
+        lv("Credit & Loans Literacy: Quiz", "quiz", 80, creditLoansQuiz, "Credit, Loans & Mortgages"),
+        lv("Credit & Loans: Word Search 1", "wordsearch", 60, creditLoansWordSearch1, "Credit, Loans & Mortgages"),
+        lv("Credit & Financing Mechanics: Crossword", "crossword", 75, creditLoansCrossword1, "Credit, Loans & Mortgages"),
+
+        // SECTION 5: Debt Defense & Smart Choices
+        lv("Insurance & Risk · Part 1: Risk Pooling", "quiz", 50, insuranceSlices[0]!, "Debt Defense & Smart Choices"),
+        lv("Would You Rather: Delayed Gratification", "activity", 100, wouldYouRatherActivity, "Debt Defense & Smart Choices"),
+        lv("Debt Defense & Repayment: Word Search", "wordsearch", 60, creditLoansWordSearch2, "Debt Defense & Smart Choices"),
+        lv("Credit & Loans: Crossword 2", "crossword", 75, creditLoansCrossword2, "Debt Defense & Smart Choices"),
+
+        // SECTION 6: Insurance & Asset Protection
+        lv("Insurance & Risk · Part 2: Health, Auto & Gadgets", "quiz", 50, insuranceSlices[1]!, "Insurance & Risk Protection"),
+        lv("Financial Security & Scam Defense: A1Z26 Cryptogram", "cryptogram", 150, bankingCryptogram, "Insurance & Risk Protection"),
+        lv("Consumer Rights & Fair Trade: Word Search", "wordsearch", 60, consumerSkillsWordSearch1, "Insurance & Risk Protection"),
+        lv("Savvy Shopper: Crossword 2", "crossword", 75, savvyShopperCrossword2, "Insurance & Risk Protection"),
+
+        // SECTION 7: Digital Economy & Tech Skills
+        lv("Social Security & Safety Nets · Part 1: Foundations", "quiz", 50, socialSecuritySlices[0]!, "Digital Economy & Tech Skills"),
+        lv("Digital Economy & Cloud Tech: Quiz", "quiz", 80, digitalEconomyQuiz, "Digital Economy & Tech Skills"),
+        lv("Digital Economy & Tech Skills: Word Search", "wordsearch", 60, digitalEconomyWordSearch, "Digital Economy & Tech Skills"),
+        lv("Digital Platforms & Freelancing: Crossword", "crossword", 75, digitalEconomyCrossword1, "Digital Economy & Tech Skills"),
+
+        // SECTION 8: Social Safety Nets & Financial Future
+        lv("Social Security & Safety Nets · Part 2: Public Welfare", "quiz", 50, socialSecuritySlices[1]!, "Social Security & Safety Nets"),
+        lv("The Smart Money Pledge Ceremony", "activity", 100, smartMoneyPledgeActivity, "Social Security & Safety Nets"),
+        lv("Consumer Protection: Word Search 2", "wordsearch", 60, consumerSkillsWordSearch2, "Social Security & Safety Nets"),
+        lv("Digital Economy: Crossword 2", "crossword", 75, digitalEconomyCrossword2, "Social Security & Safety Nets"),
+      ]);
+    })(),
   },
 ];
 

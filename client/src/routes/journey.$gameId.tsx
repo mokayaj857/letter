@@ -525,7 +525,7 @@ function Journey() {
     let current: (typeof list)[number] | null = null;
 
     game.levels.forEach((level, idx) => {
-      const topic = getCanonicalTopic(level.title) || `Unit ${list.length + 1}`;
+      const topic = level.unitTitle || getCanonicalTopic(level.title) || `Unit ${list.length + 1}`;
       const shouldBreak =
         !current ||
         current.title !== topic ||
@@ -1219,13 +1219,13 @@ function Journey() {
       {playingLevelIndex !== null && activeLevel && !victoryModal && !isPaperQuiz && (
         <div
           className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black/60 backdrop-blur-md animate-in fade-in duration-200 ${
-            activeLevel.gameData?.type === "crossword" ? "p-0 sm:p-5" : "overflow-y-auto p-3 sm:p-5"
+            activeLevel.gameData?.type === "crossword" ? "p-1 sm:p-3" : "overflow-y-auto p-3 sm:p-5"
           }`}
         >
           <div
             className={`relative w-full overflow-y-auto rounded-4xl border-2 border-border bg-card shadow-float animate-pop-in overscroll-contain my-auto flex flex-col min-h-0 ${
               activeLevel.gameData?.type === "crossword"
-                ? "max-w-lg h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] sm:h-auto sm:max-h-[calc(100dvh-1.5rem)] p-3 sm:p-6"
+                ? "max-w-2xl sm:max-w-3xl h-[min(98dvh,100svh)] max-h-[min(98dvh,100svh)] sm:h-[min(95dvh,920px)] sm:max-h-[min(95dvh,920px)] p-2.5 sm:p-4"
                 : activeLevel.gameData?.type === "quiz" && activeLevel.gameData.questions[0]?.lessonBody
                   ? "max-w-[380px] h-[min(90dvh,720px)] max-h-[calc(100dvh-1.5rem)] overflow-hidden p-0"
                 : "max-w-sm sm:max-w-lg max-h-[calc(100dvh-1.5rem)] p-4 sm:p-6"
@@ -1239,7 +1239,9 @@ function Journey() {
             <button
               type="button"
               onClick={() => setPlayingLevelIndex(null)}
-              className="absolute top-4 right-4 z-10 grid size-8 place-items-center rounded-full bg-muted/80 text-muted-foreground hover:text-foreground transition-all"
+              className={`absolute z-10 grid size-8 place-items-center rounded-full bg-muted/80 text-muted-foreground hover:text-foreground transition-all ${
+                activeLevel.gameData?.type === "crossword" ? "top-2 right-2" : "top-4 right-4"
+              }`}
             >
               <X className="size-4" />
             </button>
